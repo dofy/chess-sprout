@@ -72,10 +72,19 @@
   flex: 1 1 auto;
   padding-inline: 12px;
 }
-.play-here {
+.continuation-actions {
   width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
+.continuation-actions > button {
+  flex: 1 1 150px;
+  padding-inline: 8px;
+}
+.coach > .continuation-actions,
 .coach > .play-here {
+  width: 100%;
   margin-top: 18px;
 }
 .turn-preview {

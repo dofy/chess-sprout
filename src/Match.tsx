@@ -1,3 +1,4 @@
+import { useNotice } from './useNotice'
 import { tr } from './language.ts'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import {
@@ -261,7 +262,7 @@ export function Game({ m }: { m: Match }) {
     d = profile.data
   const [flipped, flip] = useState((m.side === 'b') !== reverse)
   const [at, seek] = useState<number | null>(null)
-  const [msg, message] = useState('')
+  const [msg, message] = useNotice()
   const [tip, hint] = useState<string[]>([])
   const [asking, ask] = useState(false)
   const [failure, fail] = useState(false)
@@ -283,7 +284,7 @@ export function Game({ m }: { m: Match }) {
       old.id === m.id ? { ...old, moves, time: Date.now(), resigned } : old,
     )
     edit({ games })
-    message('')
+    message()
     hint([])
     ask(false)
     fail(false)
@@ -309,7 +310,7 @@ export function Game({ m }: { m: Match }) {
         if (!move) return fail(true)
         if (asking) {
           hint([move.from, move.to])
-          message(tr('推荐走法　', 'Suggested move · ') + move.san)
+          message(() => tr('推荐走法　', 'Suggested move · ') + move.san)
           ask(false)
         } else timer = window.setTimeout(() => play(move.san), Math.max(0, 480 - (Date.now() - start)))
       },
@@ -327,7 +328,7 @@ export function Game({ m }: { m: Match }) {
     seek(to >= m.moves.length ? null : Math.max(0, to))
     ask(false)
     hint([])
-    message('')
+    message()
   }
   const undo =
     live && !result && m.moves.length > (m.side === 'b' ? 1 : 0)
@@ -361,7 +362,7 @@ export function Game({ m }: { m: Match }) {
             highlight={tip}
             onMove={play}
             onInvalid={() =>
-              message(
+              message(() =>
                 tr(
                   '走法不合法，请检查落点或王是否安全。',
                   'Illegal move. Check the square and your king’s safety.',

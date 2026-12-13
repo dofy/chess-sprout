@@ -34,7 +34,7 @@ export function XBoard({
     pick('')
   }
   return (
-    <div className="xb" style={{ background: palettes[board][0], borderColor: palettes[board][1] }}>
+    <div className="xb" style={{ background: palettes()[board][0], borderColor: palettes()[board][1] }}>
       <svg viewBox="0 0 9 10" className="xlines" stroke="#715338" strokeWidth=".028" fill="none">
         {Array.from({ length: 10 }, (_, i) => (
           <path key={i} d={'M.5 ' + (i + 0.5) + 'h8'} />

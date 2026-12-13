@@ -43,6 +43,16 @@ The tests enumerate legal first moves, replies and mating finishes, compare the 
 
 The interface, lessons and commentary are available in English and Simplified Chinese. The site follows your browser language and system theme on your first visit. Use the palette button to change either. Each browser remembers your language, theme, sound and board orientation for this site. Your player profile keeps your choice of five board styles and three piece sets.
 
+## Opening decisions and endgame challenges
+
+[Opening decisions](https://chess.yahaha.net/#train/openings) has eight positions to play from both sides. Try [the Blackburne Shilling trap](https://chess.yahaha.net/#train/co-shilling) or defend the Two Knights as Black. Lines draw on Chess Trap Guide’s [Italian Game](https://chesstrapguide.com/learn/openings/italian-game/) and [Fried Liver Attack](https://chesstrapguide.com/trap/fried-liver-attack/). Look at the last moves, play a reply and step through the consequences. Request a clue, then a destination if you need it. A legal choice outside the examples stays ungraded. Try it against a friend or the computer.
+
+[Endgame challenges](https://chess.yahaha.net/#train/endgames) includes seven starting diagrams. The positions come from [Lichess Practice](https://lichess.org/practice). Play the ladder, queen and rook mates, key squares, opposition, Lucena and Philidor. Try [holding the opposition](https://chess.yahaha.net/#train/ce-opposition) to see how stalemate can save a draw. Step through a demonstration, or pick a difficulty and start from the diagram. Demonstrations may stop at a key position. Computer replies can vary.
+
+The result counts when you play a computer game from the exact starting position as the specified side. A separate continuation from the same position and side also counts. A completed example, a friend room or a replay alone earns no credit. Open the exercise again to resume the latest unfinished attempt. Earlier successes remain visible. No database migration is needed.
+
+[Progress](https://chess.yahaha.net/#stats) shows six recent items per page, including these exercises. Search by title or chapter, or filter by completion. Each item appears once with its most recent activity time.
+
 ## Game library
 
 The annotated games include [Morphy’s Opera Game](https://chesstrapguide.com/learn/opera-game-morphy-1858/) and [Anderssen’s Evergreen Game](https://arcadematechess.com/videos/anderssen-vs-dufresne-1852-evergreen-game/). Sprout explains the key moves in each game.

@@ -1,5 +1,6 @@
 import { xiang } from './variant.ts'
 import type { PieceSymbol } from 'chess.js'
+const kingCross = 'M40 8V29M32 15H48'
 const paths = {
   p: 'M27 51Q28 44 32 39A14 14 0 1 1 48 39Q52 44 53 51L59 59H21Z',
   r: 'M23 57L28 35L21 29V12H30V21H36V12H44V21H50V12H59V29L52 35L57 57Z',
@@ -24,7 +25,7 @@ export function Shape({
   const y = kind === 'p' ? 29 : kind === 'b' ? 34 : kind === 'n' ? 25 : 42
   return (
     <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" fill={fill}>
-      {kind === 'k' && <path d="M40 8V29M32 15H48" strokeWidth="6" />}
+      {kind === 'k' && <path d={kingCross} strokeWidth="6" />}
       <path d={paths[kind]} />
       {kind === 'q' &&
         [
@@ -60,6 +61,9 @@ export function Piece({ kind, black, skin = 0 }: { kind: PieceSymbol; black: boo
   const light = skin === 2 ? '#ffe4af' : '#fffdf5'
   return (
     <svg aria-hidden="true" viewBox="0 0 80 80" className="piece">
+      {black && kind === 'k' && (
+        <path d={kingCross} stroke={dark} strokeWidth="12" strokeLinecap="round" />
+      )}
       <Shape
         kind={kind}
         fill={black ? dark : light}

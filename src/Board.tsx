@@ -5,6 +5,7 @@ import { XBoard } from './XBoard'
 import { useState, useRef } from 'react'
 import type { Chess, Square, PieceSymbol } from 'chess.js'
 import { Piece } from './Art'
+import { Origin, Target } from './MoveMarks'
 import { FlipVertical2, RotateCcw, Lightbulb } from 'lucide-react'
 export const palettes = () => [
   ['#f1f6de', '#72ae92', tr('薄荷森林', 'Mint Forest')],
@@ -81,7 +82,14 @@ function Western({
   const rows = game.board().flat()
   const order = flipped ? [...rows].reverse() : rows
   const last = game.history({ verbose: true }).at(-1)
-  const options = chosen ? game.moves({ square: chosen, verbose: true }) : []
+  // Location drills give a single square. Move hints give the origin and destination.
+  const from = highlight.length === 2 ? (highlight[0] as Square) : undefined
+  const source = chosen ?? from
+  const destination = !chosen || chosen === from ? highlight.at(-1) : undefined
+  const moves = source ? game.moves({ square: source, verbose: true }) : []
+  const options = chosen ? moves : []
+  // A capture can land on an empty square (en passant).
+  const hintedCapture = destination && moves.some((m) => m.to === destination && m.captured)
   function play(square: Square, promote?: PieceSymbol) {
     if (disabled) return
     if (onSquare) return onSquare(square)
@@ -138,21 +146,34 @@ function Western({
         const j = flipped ? 63 - i : i
         const sq = ('abcdefgh'[j % 8] + (8 - Math.floor(j / 8))) as Square
         const dark = ((i % 8) + Math.floor(i / 8)) % 2
-        const legal = options.some((m) => m.to === sq)
+        const move = options.find((m) => m.to === sq)
+        const origin = source === sq
+        const goal = destination === sq
+        const rank = i % 8 === 0
+        const file = i >= 56
         const isLast = last && (last.to === sq || last.from === sq)
         const check = p?.type === 'k' && game.isCheck() && p.color === game.turn()
+        let cue = ''
+        if (goal && onSquare) cue = tr('，目标格', ', target square')
+        else if (goal)
+          cue = hintedCapture
+            ? tr('，建议吃子', ', suggested capture')
+            : tr('，推荐落点', ', suggested destination')
+        else if (origin)
+          cue = chosen ? tr('，已选中', ', selected') : tr('，建议移动', ', suggested piece')
+        else if (move) cue = move.captured ? tr('，可吃', ', can capture') : tr('，可走', ', legal move')
         return (
           <button
             key={sq}
             data-square={sq}
-            aria-label={sq + (p ? ' ' + color(p.color) + tr('', ' ') + names()[p.type] : '')}
+            aria-label={sq + (p ? ' ' + color(p.color) + tr('', ' ') + names()[p.type] : '') + cue}
             disabled={disabled}
             style={{ background: palettes()[board][dark], color: dark ? '#fff' : '#34545b' }}
             className={[
               'cell',
-              isLast ? 'last' : '',
-              chosen === sq ? 'chosen' : '',
-              highlight.includes(sq) ? 'hint' : '',
+              isLast && !origin && !goal && !move ? 'last' : '',
+              origin ? 'origin' : '',
+              goal ? 'hint' : '',
               check ? 'check' : '',
             ].join(' ')}
             onPointerDown={(e) => {
@@ -165,12 +186,14 @@ function Western({
               if (e.detail === 0 || onSquare || p?.color !== game.turn()) play(sq)
             }}
           >
-            {i % 8 === 0 && <span className="rank">{sq[1]}</span>}
-            {i >= 56 && <span className="file">{sq[0]}</span>}
+            {rank && <span className="rank">{sq[1]}</span>}
+            {file && <span className="file">{sq[0]}</span>}
+            {origin && <Origin rank={rank} file={file} />}
+            {goal && <Target occupied={!!p} rank={rank} file={file} />}
             {p && !(drag && chosen === sq) && (
               <Piece kind={p.type} black={p.color === 'b'} skin={pieces} />
             )}
-            {legal && <i className={p ? 'capture' : 'dot'} />}
+            {move && !goal && <i aria-hidden="true" className={move.captured ? 'capture' : 'dot'} />}
           </button>
         )
       })}

@@ -706,7 +706,7 @@ input:not([type='checkbox'], [type='range'], [type='file'], [type='radio']) {
   aspect-ratio: 1;
   overflow: hidden;
   position: relative;
-  border-radius: 16px;
+  border-radius: clamp(10px, 2.75vw, 16px);
   border: 6px solid #304f52;
   box-shadow: 0 5px #213d41;
   user-select: none;
@@ -733,29 +733,66 @@ input:not([type='checkbox'], [type='range'], [type='file'], [type='radio']) {
   content: '';
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 .cell.last:after {
-  background: #ffdc4c66;
+  margin: auto;
+  border-radius: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 0.54cqw solid #18775ba6;
 }
-.cell.chosen:after,
-.cell.hint:after {
-  background: #ffd8469c;
-  box-shadow: inset 0 0 0 4px #f1a41a;
+.cell.last:has(.piece):after {
+  width: 94%;
+  background: #18a77338;
 }
 .cell.check:after {
   background: radial-gradient(#f94e45 1%, #ff766866 65%, transparent);
 }
-.cell:hover:not(:disabled):after {
-  box-shadow: inset 0 0 0 3px #22494580;
+@media (hover: hover) {
+  .cell:hover:not(:disabled, .last, .hint, .origin):after {
+    box-shadow: inset 0 0 0 3px #22494580;
+  }
 }
 .cell > * {
   pointer-events: none;
+}
+.move-mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.cell.check .move-origin circle {
+  stroke: #e63228;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .move-target {
+    animation: mark-target 260ms ease-out;
+  }
+}
+@keyframes mark-target {
+  from {
+    opacity: 0.3;
+    transform: scale(1.14);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .cell .piece {
   width: 92%;
   height: 92%;
   z-index: 1;
   filter: drop-shadow(0 2px 0 #29444833);
+}
+.cell.origin .piece,
+.cell:has(.capture) .piece {
+  width: 81%;
+  height: 81%;
 }
 .file,
 .rank {
@@ -771,19 +808,45 @@ input:not([type='checkbox'], [type='range'], [type='file'], [type='radio']) {
   top: 4%;
   left: 4%;
 }
+.cell:is(.hint:has(.piece), .origin) :is(.file, .rank) {
+  display: grid;
+  place-items: center;
+  width: 19%;
+  height: 20%;
+  border-radius: 0.65cqw;
+  font-size: 1.95cqw;
+}
+.cell.hint:has(.piece) :is(.file, .rank) {
+  background: #05765e;
+  color: white;
+  box-shadow: 0 0 0 0.3cqw #fffced;
+}
+.cell.origin :is(.file, .rank) {
+  background: #ffca3d;
+  color: #552e10;
+  box-shadow: 0 0 0 0.3cqw #814712;
+}
+.cell:is(.hint, .origin) .file {
+  right: 3%;
+  bottom: 4%;
+}
+.cell.hint:has(.piece) .piece {
+  width: 83%;
+  height: 83%;
+}
 .dot,
 .capture {
   position: absolute;
-  z-index: 2;
   border-radius: 50%;
-  width: 26%;
-  height: 26%;
-  background: #10433763;
+  width: 25%;
+  aspect-ratio: 1;
+  background: #169374;
+  border: max(1px, 0.4cqw) solid #086553;
+  box-shadow: 0 0 0 max(1px, 0.44cqw) #fffced;
 }
 .capture {
-  width: 95%;
-  height: 95%;
-  border: 5px solid #bc4d36ba;
+  width: 92%;
+  border: max(2px, 0.78cqw) solid #d8512f;
   background: transparent;
 }
 .ghost {

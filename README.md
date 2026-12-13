@@ -58,7 +58,7 @@ The importer accepts PGN or [standard algebraic notation](https://chess.yahaha.n
 
 ### One player, automatic sync
 
-Open your avatar to edit a guest or sign in with [Yahaha](https://auth.yahaha.net/). After sign-in, choose **Edit name and avatar in Yahaha Accounts**. Save your changes there and return to either chess tab. The display name and avatar refresh without another sign-in.
+Open your avatar to choose from 30 guest portraits, including chess and Xiangqi pieces, or sign in with [Yahaha](https://auth.yahaha.net/). After sign-in, choose **Edit name and avatar in Yahaha Accounts**. Save your changes there and return to either chess tab. The display name and avatar refresh without another sign-in.
 
 | When | What happens |
 | --- | --- |

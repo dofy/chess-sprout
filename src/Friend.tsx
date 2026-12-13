@@ -1,3 +1,5 @@
+import { moveEffect, resultEffect } from './effects'
+import { sound } from './audio'
 import { ConfirmButton, ShareButton } from './ui/Actions'
 import { useNotice } from './useNotice'
 import { tr } from './language.ts'
@@ -16,14 +18,13 @@ import {
   ChevronLeft,
   ChevronRight,
   SkipForward,
-  Download,
 } from 'lucide-react'
 import { replay, startFen } from './course'
-import { Board, color, sound } from './Board'
+import { Board, color } from './Board'
 import { edit, useStore } from './store'
 import { xiang } from './variant'
 import { XGame } from './xgame'
-import { exportPGN } from './Match'
+import { GameExport } from './Match'
 import { Avatar } from './Settings'
 import type { RoomUpdate, SeatedPlayer } from './room'
 import './friend.css'
@@ -103,10 +104,10 @@ function Roster({ room }: { room: RoomUpdate }) {
 
 type Props = { id: string; mode: 'room' | 'watch' | 'resume'; showAccount: () => void }
 export function Friend({ id, mode, showAccount }: Props) {
-  const { profile, reverse, volume, muted, account } = useStore()
+  const { profile, reverse, account } = useStore()
   const d = profile.data
-  const latest = useRef({ d, volume, muted })
-  latest.current = { d, volume, muted }
+  const latest = useRef({ d })
+  latest.current = { d }
   const saved = d.games.find((g) => g.id === id && g.room)
   const roomPlayer = saved?.roomPlayer ?? d.player
   const [room, setRoom] = useState<RoomUpdate>()
@@ -114,7 +115,11 @@ export function Friend({ id, mode, showAccount }: Props) {
   const [info, say] = useNotice(() => tr('正在连接房间…', 'Connecting…'))
   const [text, notice] = useNotice()
   const client = useRef<WebSocket | null>(null)
-  const [cursor, seek] = useState<number | null>(null)
+  const [cursor, setCursor] = useState<number | null>(null)
+  function seek(to: number | null) {
+    if (to !== cursor) sound((to ?? moves.length) < (cursor ?? moves.length) ? 'undo' : 'move')
+    setCursor(to)
+  }
   const watching = mode === 'watch'
   const accountRef = account?.ref ?? profile.key
   useEffect(() => {
@@ -160,7 +165,7 @@ export function Friend({ id, mode, showAccount }: Props) {
       ws.onmessage = (e) => {
         if (!alive) return
         const r = JSON.parse(e.data) as RoomUpdate
-        const { d, volume, muted } = latest.current
+        const { d } = latest.current
         const old = d.games.find((m) => m.id === id)
         if (old && old.start !== r.start) {
           say(expired)
@@ -171,8 +176,11 @@ export function Friend({ id, mode, showAccount }: Props) {
         setRoom(r)
         say()
         if (!r.side) return
-        if (old && r.moves.length > old.moves.length)
-          sound(muted ? 0 : volume, r.winner ? 'win' : 'move')
+        if (old && r.winner && !old.winner) sound(resultEffect(r.winner, r.side))
+        else if (old && r.moves.length === old.moves.length + 1) {
+          const before = replay(startFen, r.moves.slice(0, -1))
+          sound(moveEffect(before, r.moves[old.moves.length], r.side))
+        }
         if (old && r.moves.length === old.moves.length && r.winner === (old.winner ?? '')) return
         const match = {
           id,
@@ -261,22 +269,29 @@ export function Friend({ id, mode, showAccount }: Props) {
               if (ready) send({ move, ply: moves.length })
               notice()
             }}
-            onInvalid={() =>
+            onInvalid={() => {
+              sound('wrong')
               notice(() =>
                 tr('这一步不合法，请重新选点。', 'Illegal move. Choose a different destination.'),
               )
-            }
+            }}
           />
           <div className="tools">
-            <button onClick={() => toggle(!flip)}>
+            <button
+              onClick={() => {
+                sound('flip')
+                toggle(!flip)
+              }}
+            >
               <RotateCcw />
               {tr('翻转', 'Flip')}
             </button>
             {saved && !spectator && (
-              <button onClick={() => exportPGN(saved, d.name)}>
-                <Download />
-                {tr('导出棋谱', 'Export game')}
-              </button>
+              <GameExport
+                m={saved}
+                name={d.name}
+                position={game instanceof XGame ? game.fen() : game.fen({ forceEnpassantSquare: true })}
+              />
             )}
           </div>
         </div>

@@ -49,7 +49,7 @@ The annotated games include [Morphy’s Opera Game](https://chesstrapguide.com/l
 
 ### Try the Italian Game
 
-[Play the guided opening](https://chess.yahaha.net/#lesson/italian) or paste the moves below into [Study](https://chess.yahaha.net/#book) using **Import PGN**. Select **Add to my library** to replay the line.
+[Play the guided opening](https://chess.yahaha.net/#lesson/italian) or paste the moves below into [Study](https://chess.yahaha.net/#book) using **Import game or position**. Select **Add to my library** to replay the line.
 
 ```pgn
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. O-O d6
@@ -57,11 +57,30 @@ The annotated games include [Morphy’s Opera Game](https://chesstrapguide.com/l
 
 Pause after `3...Bc5`. Which pawns do the bishops attack? White’s bishop points at f7 and Black’s at f2. Each pawn has just one defender, its king. Now follow White’s next two moves to see how White supports e4 and brings the king to safety.
 
-The importer accepts PGN or [standard algebraic notation](https://chess.yahaha.net/#lesson/notation) from the initial position. It saves the main line only, up to 500 individual moves.
+### Import a game or endgame
+
+Open [Study](https://chess.yahaha.net/#book) → **Import game or position**. Paste text or choose a file, then select **Add to my library**. Try this rook ending with Black to move on move 17.
+
+```text
+7k/8/8/8/8/8/4K3/6R1 b - - 0 17
+```
+
+Play **17... Kh7 18. Kf3** and choose **Save line**. The starting diagram remains in your library alongside the new line. To branch from a recorded game, pause at a position and choose **Explore here**. You can play both colors, undo moves, reset or return to the original game.
+
+| Format | What it contains |
+| --- | --- |
+| PGN | The main line in [standard algebraic notation](https://chess.yahaha.net/#lesson/notation), including SetUp and FEN headers for nonstandard starts. |
+| FEN | The displayed position, side to move, castling and en passant rights, and move counters. For a board diagram alone choose the side to move. Missing rights default to none. |
+| TXT | Numbered SAN moves with a FEN header for custom positions. |
+| UCI | Coordinate moves such as `e2e4 e7e5`. Export uses `position startpos moves ...` or `position fen ... moves ...`. |
+
+**Export game** in Study, computer games and friend games lets you preview, copy or download each format. FEN exports just the position currently on the board. The other formats export the full main line. Import takes one game, up to 500 individual moves, 32,000 text characters and 1 MiB per file. It saves the starting position, main line and supplied result. Annotations, alternative lines and player tags are omitted. Invalid imports leave existing records intact. Files stay on the device. Saved games and positions sync after sign-in.
 
 ## Play and save
 
-**Computer.** Choose a side and one of five levels. Starter occasionally plays a random move. Each game saves separately and supports hints, undo, replay and resignation. [chess.js](https://github.com/jhlywa/chess.js) checks moves, including castling, en passant and all four promotions. The computer loads the unmodified single-threaded [Stockfish 19 Lite WASM](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) on demand. The app automatically draws on threefold repetition or the fifty-move rule. Export games as PGN.
+**Sound.** Selection, moves, captures, checks, hints, undo and results have different sounds. Friend games play the result for your seat, including resignation. Use the speaker button to mute or the palette button to adjust the volume. Each browser remembers its setting. Sounds are synthesized on the device and work offline after the first interaction.
+
+**Computer.** Choose a side and one of five levels. Starter occasionally plays a random move. Each game saves separately and supports hints, undo, replay and resignation. [chess.js](https://github.com/jhlywa/chess.js) checks moves, including castling, en passant and all four promotions. The computer loads the unmodified single-threaded [Stockfish 19 Lite WASM](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) on demand. The app automatically draws on threefold repetition or the fifty-move rule. Choose PGN, TXT or UCI to export a game, or FEN to save the current position.
 
 **Play a friend.** Start a game in Play. Choose **Copy invite** and send the link privately to your opponent. The host moves first. The first other player to open the invitation takes the second seat. Games are untimed, without takebacks.
 
@@ -112,7 +131,7 @@ The two Workers share one D1 database. The session determines the owner from the
 | `lesson_progress` | Position and time per lesson |
 | `training_stats` | Error count and completion time per lesson |
 | `book_progress` | Reading position and completion per score |
-| `games` | One row per game with moves, variant, seat, result and optional Xiangqi starting FEN |
+| `games` | One row per game with moves, variant, seat, result and optional starting FEN for either variant |
 
 `GET /api/account` checks the current revision. A first sign-in initializes the player via `POST /api/save`. `GET /api/save?since=42` returns up to 20 records newer than revision 42, ordered by revision. Each page advances the cursor. A move uploads just the changed game, including its move list. `PATCH /api/save` carries up to 20 changed records and 128 KiB per batch. A guarded D1 batch commits all changes and advances the cursor. On a stale revision the app pulls changes, merges and retries. The former 256 KiB whole-save limit is gone.
 
@@ -159,7 +178,7 @@ Check the target account, routes and shared D1 database. Run `npx wrangler deplo
 
 The Worker reads authorization, token, JWKS and UserInfo endpoints from the issuer’s `/.well-known/openid-configuration`. Only the configured production HTTPS host accepts sign-in. Migration `0003_oidc_transactions.sql` stores single-use requests for ten minutes, scoped to browser, client and state. The callback checks the issuer and validates the ID token’s ES256 signature, issuer, audience, timestamps, nonce and applicable authorized party. Accounts use `(iss, sub)`. UserInfo must return the same subject.
 
-For installations already on migration `0006`, apply `0007_record_fen.sql` **once** to the shared database. It adds a nullable `games.start_fen` column. Existing games keep their standard starting positions. Deploy Chess Sprout 0.4.1 or later first, followed by Xiangqi Sprout 0.5.0 or later. Both sites validate the entire shared change feed. Reopen older browser tabs and installed apps to load the new validators.
+For installations already on migration `0006`, apply `0007_record_fen.sql` **once** to the shared database. It adds a nullable `games.start_fen` column. Existing games keep their standard starting positions. Deploy Chess Sprout 0.4.1 or later first, followed by Xiangqi Sprout 0.5.0 or later. Both sites validate the entire shared change feed. Reopen older browser tabs and installed apps to load the new validators. For Chess FEN support, deploy Xiangqi Sprout 0.5.1 or later before Chess Sprout 0.5.0 or later. Both reuse the same column.
 
 For an existing pre-release installation, apply `0005_incremental_sync.sql` once on the shared database before deploying either new Worker. Deploy both Workers, then apply `0006_retire_snapshots.sql` once. This is a deliberate reset of old test saves. Sessions, OIDC transactions and the separate account service remain intact. The current client removes pre-release plaintext caches on launch. For a fresh database, apply all migrations in order.
 

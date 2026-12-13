@@ -1,5 +1,6 @@
 import { tr } from './language.ts'
-import { Chess } from 'chess.js'
+import { readChess, ScoreError } from './chessScore.ts'
+export { ScoreError }
 import { XGame, notation, xMoves } from './xgame.ts'
 import { makeUci, parseUci } from 'elephantops/util'
 export type Score = {
@@ -9,6 +10,8 @@ export type Score = {
   moves: string[]
   notes: Record<number, string>
   source?: string
+  fen?: string
+  winner?: string
 }
 export const western: Score[] = [
   {
@@ -114,27 +117,9 @@ const normalize = (s: string) =>
     .replaceAll('仕', '士')
     .replaceAll('相', '象')
     .replace(/[一二三四五六七八九]/g, (c) => String('一二三四五六七八九'.indexOf(c) + 1))
-export class ScoreError extends Error {
-  readonly describe: () => string
-  constructor(describe: () => string) {
-    super(describe())
-    this.describe = describe
-  }
-}
 export function readScore(text: string, x: boolean) {
   if (text.length > 32000) throw new ScoreError(() => tr('棋谱过长', 'Game record is too long'))
-  if (!x) {
-    const c = new Chess()
-    c.loadPgn(text)
-    const line = c.history()
-    const start = new Chess()
-    for (const s of line) start.move(s, { strict: true })
-    if (!line.length || start.fen() !== c.fen())
-      throw new ScoreError(() =>
-        tr('请选择标准初始局面的棋谱', 'Choose a game that starts from the standard position'),
-      )
-    return line
-  }
+  if (!x) return readChess(text).moves
   const g = new XGame()
   const s = normalize(text.replace(/\d+[.、]/g, '')).replace(/[\s,，。]+/g, '')
   let cursor = 0

@@ -1,3 +1,6 @@
+import { moveEffect } from './effects'
+import { sound } from './audio'
+import { ScoreExport } from './ScoreControls'
 import { ConfirmButton } from './ui/Actions'
 import { useNotice } from './useNotice'
 import { tr } from './language.ts'
@@ -5,7 +8,6 @@ import { useEffect, useState, useMemo, useRef } from 'react'
 import {
   ArrowLeft,
   Bot,
-  Download,
   Flag,
   ChevronsRight,
   ChevronsLeft,
@@ -19,8 +21,8 @@ import {
 import { xiang } from './variant.ts'
 import { XGame } from './xgame'
 import { startFen as DEFAULT_POSITION } from './course'
-import { Board, Toolbar, color, sound } from './Board'
-import { download, edit, useStore } from './store'
+import { Board, Toolbar, color } from './Board'
+import { edit, useStore } from './store'
 import { uid, type Match } from './model'
 import { replay } from './course'
 import { Sticker } from './Art'
@@ -59,44 +61,33 @@ function verdict(g: ReturnType<typeof replay>, m: Match) {
   if (g.isDraw()) return tr('和棋', 'Draw')
   return ''
 }
-export function exportPGN(m: Match, name: string) {
-  const g = replay(DEFAULT_POSITION, m.moves)
-  if (g instanceof XGame)
-    return download(
-      'xiangqi-' + m.start + '.txt',
-      [
-        name + ' · ' + color(m.side) + tr('方', ''),
-        g.labels().join(' '),
-        m.moves.join(' '),
-        verdict(g, m),
-      ].join('\n'),
-    )
+export function GameExport({
+  m,
+  name,
+  position,
+  className,
+}: {
+  m: Match
+  name: string
+  position: string
+  className?: string
+}) {
+  const other = m.room ? 'Friend' : 'Stockfish 19 Lite (' + levels()[m.level] + ')'
   const white = m.side === 'w'
-  const res = m.winner
-    ? m.winner === 'draw'
-      ? '1/2-1/2'
-      : m.winner === 'w'
-        ? '1-0'
-        : '0-1'
-    : m.resigned
-      ? white
-        ? '0-1'
-        : '1-0'
-      : g.isCheckmate()
-        ? g.turn() === 'b'
-          ? '1-0'
-          : '0-1'
-        : g.isDraw()
-          ? '1/2-1/2'
-          : '*'
-  const ai = m.room ? 'Friend' : 'Stockfish 19 Lite (' + levels()[m.level] + ')'
-  const player = name.replace(/[\\"\n\r]/g, ' ')
-  g.setHeader('White', white ? player : ai)
-  g.setHeader('Black', white ? ai : player)
-  g.setHeader('Event', 'Chess Sprout')
-  g.setHeader('Date', new Date(m.start).toISOString().slice(0, 10).replaceAll('-', '.'))
-  g.setHeader('Result', res)
-  download('chess-sprout-' + m.start + '.pgn', g.pgn())
+  return (
+    <ScoreExport
+      record={m}
+      className={className}
+      position={position}
+      meta={{
+        white: white ? name : other,
+        black: white ? other : name,
+        date: new Date(m.start).toISOString().slice(0, 10).replaceAll('-', '.'),
+        resigned: m.resigned,
+        side: m.side,
+      }}
+    />
+  )
 }
 function engine(fen: string, level: number, onMove: (uci: string) => void, error: () => void) {
   if (xiang) {
@@ -259,7 +250,7 @@ export function Matches() {
   )
 }
 export function Game({ m }: { m: Match }) {
-  const { profile, muted, volume, reverse } = useStore(),
+  const { profile, reverse } = useStore(),
     d = profile.data
   const [flipped, flip] = useState((m.side === 'b') !== reverse)
   const [at, seek] = useState<number | null>(null)
@@ -277,9 +268,8 @@ export function Game({ m }: { m: Match }) {
   const live = at === null
   const ai = game.turn() !== m.side
   const ready = !ai && !result && live
-  const vol = muted ? 0 : volume
-  const latest = useRef({ d, vol })
-  latest.current = { d, vol }
+  const latest = useRef({ d })
+  latest.current = { d }
   function save(moves: string[], resigned = false) {
     const games = latest.current.d.games.map((old) =>
       old.id === m.id ? { ...old, moves, time: Date.now(), resigned } : old,
@@ -291,8 +281,9 @@ export function Game({ m }: { m: Match }) {
     fail(false)
   }
   function play(san: string) {
-    save([...m.moves, san])
-    sound(latest.current.vol)
+    const moves = [...m.moves, san]
+    sound(moveEffect(game, san, m.side, replay(DEFAULT_POSITION, moves)))
+    save(moves)
   }
   const key = m.moves.join(' ')
   useEffect(() => {
@@ -326,6 +317,7 @@ export function Game({ m }: { m: Match }) {
     }
   }, [key, live, result, ai, asking, failure])
   function review(to: number) {
+    if (to !== index) sound(to < index ? 'undo' : 'move')
     seek(to >= m.moves.length ? null : Math.max(0, to))
     ask(false)
     hint([])
@@ -362,14 +354,15 @@ export function Game({ m }: { m: Match }) {
             disabled={!ready}
             highlight={tip}
             onMove={play}
-            onInvalid={() =>
+            onInvalid={() => {
+              sound('wrong')
               message(() =>
                 tr(
                   '走法不合法，请检查落点或王是否安全。',
                   'Illegal move. Check the square and your king’s safety.',
                 ),
               )
-            }
+            }}
           />
           <Toolbar
             flip={() => flip(!flipped)}
@@ -460,10 +453,12 @@ export function Game({ m }: { m: Match }) {
             </button>
           </div>
           <div className="row navfoot">
-            <button className="secondary" onClick={() => exportPGN(m, d.name)}>
-              <Download />
-              {xiang ? tr('导出棋谱', 'Export game') : tr('导出 PGN', 'Export PGN')}
-            </button>
+            <GameExport
+              m={m}
+              name={d.name}
+              className="secondary"
+              position={game instanceof XGame ? game.fen() : game.fen({ forceEnpassantSquare: true })}
+            />
             {!live ? (
               <button className="primary" onClick={() => review(m.moves.length)}>
                 <Play />
@@ -479,6 +474,7 @@ export function Game({ m }: { m: Match }) {
                 label={tr('认输', 'Resign')}
                 message={tr('确认认输并结束这盘棋？', 'Resign and end this game?')}
                 onConfirm={() => {
+                  sound('loss')
                   save(m.moves, true)
                 }}
               >

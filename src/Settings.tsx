@@ -1,3 +1,4 @@
+import { sound } from './audio'
 import { rememberRoom } from './roomReturn'
 import { ConfirmButton } from './ui/Actions'
 import { Picker } from './ui/SelectField'
@@ -26,7 +27,7 @@ import {
   Volume2,
 } from 'lucide-react'
 import { useStore, edit, setState, flushLocal, sync, logout, resetGuest } from './store'
-import { palettes, skins, sound } from './Board'
+import { palettes, skins } from './Board'
 import { xiang } from './variant'
 import { Disc } from './XBoard'
 import { Piece } from './Art'
@@ -279,7 +280,7 @@ export function Settings({ type, close }: { type: string; close: () => void }) {
                 onChange={(next) => {
                   const volume = next / 100
                   setState({ volume, muted: volume === 0 })
-                  sound(volume)
+                  sound('select')
                 }}
               />
             </label>

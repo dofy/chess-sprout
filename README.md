@@ -19,6 +19,14 @@
 | :---: | :---: | :---: | :---: | :---: |
 | 9 | 72 | 12 | 12 | 8 |
 
+## How the mate exercises work
+
+The 20 exercises include 18 diagrams from [Lichess Practice](https://lichess.org/practice), plus the finishes of [Morphy’s Opera Game](https://chesstrapguide.com/learn/opera-game-morphy-1858/) and [Anderssen’s Evergreen Game](https://arcadematechess.com/videos/anderssen-vs-dufresne-1852-evergreen-game/). Start with [Arabian mate](https://chess.yahaha.net/#lesson/mate1-arabian), then try [the Evergreen finish](https://chess.yahaha.net/#lesson/mate2-evergreen) against both defenses.
+
+Each lesson links to its source. Open **View original position** on a simplified exercise to see which pieces were omitted. The remaining pieces stay on their original squares. The first hint explains a tactical idea and the second shows a move. After solving a puzzle with several defenses, choose a different reply to practice it directly.
+
+The tests enumerate legal first moves, replies and mating finishes, compare the winning line with the source and check each non-king piece by removing it in turn. New diagrams have separate progress records. Old numbered links still open the corresponding slot.
+
 ## Find your next move
 
 - **Learn at your own pace.** Pick any lesson on the course map, search the list or follow a chapter in order. You can skip a lesson and come back later.

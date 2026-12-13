@@ -1,3 +1,4 @@
+import { ShareButton } from './ui/Actions'
 import { useNotice } from './useNotice'
 import { tr, inEnglish } from './language.ts'
 import { xiang } from './variant.ts'
@@ -47,7 +48,6 @@ export function LessonView({ l }: { l: Lesson }) {
   const progress = data.study[l.id]
   const first = startLine(l)
   const line = progress?.line ?? first
-  const [shared, mark] = useState(false)
   const [msg, message] = useNotice()
   const [wrong, setWrong] = useState(-1)
   const [level, setLevel] = useState(0)
@@ -395,23 +395,15 @@ export function LessonView({ l }: { l: Lesson }) {
               ))}
             </div>
           )}
-          <button
+          <ShareButton
             className="link lesson-share"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(location.origin + '/#lesson/' + l.id)
-                mark(true)
-              } catch {
-                prompt(
-                  tr('复制这条课程链接', 'Copy this lesson link'),
-                  location.origin + '/#lesson/' + l.id,
-                )
-              }
-            }}
+            link={location.origin + '/#lesson/' + l.id}
+            label={tr('分享本课', 'Share lesson')}
+            copied={tr('课程链接已复制', 'Link copied')}
+            title={tr('复制这条课程链接', 'Copy this lesson link')}
           >
             <Share2 />
-            {shared ? tr('课程链接已复制', 'Link copied') : tr('分享本课', 'Share lesson')}
-          </button>
+          </ShareButton>
           <div className="row navfoot">
             <button className="secondary" onClick={() => reset()}>
               <RotateCcw />

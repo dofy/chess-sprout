@@ -1528,14 +1528,6 @@ input {
     max-width: 100%;
   }
 }
-select {
-  padding: 12px;
-  background: white;
-  border: 1px solid #bad5cc;
-  border-radius: 12px;
-  font: inherit;
-  color: inherit;
-}
 .xb .file,
 .xb .rank {
   font-size: 2.25cqw;
